@@ -1,0 +1,120 @@
+---
+Package: hw4
+title: "Simple Linear Regression Implementation"
+Description: Implements a basic simple linear regression estimator and provides helper tools to demonstrate its behavior compared to base R's lm().
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{simple_lm_demo}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+
+---
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(hw4)
+library(bench)
+```
+
+# Introduction
+
+This vignette demonstrates the use of the 'simple_lm()' function included in the 'hw4' package. This function performs a basic simple linear regression using matrix algebra and compares its results to the built-ln R function 'lm'.
+
+Simple linear regression is one of the foundational tools in statistical modeling. The goal is to estimate the relationship between a response variable:
+
+$$
+y = \beta_0 + \beta_1x + \varepsilon
+$$
+Where:
+$x$ is the predictor,
+$\beta_0$ is the intercept,
+$\beta_1$ is the slope,
+$\varepsilon$ represents noise
+
+While R’s built-in function 'lm()' performs this automatically, the purpose of this package is to re-implement the estimator manually using the closed-form OLS solution:
+
+$$
+\hat{\beta} = (X^TX)^{-1} X^T y
+$$
+Where X is the designed matrix [1, x].
+
+The simple_lm() function returns:
+Estimated coefficents
+Fitted values
+Residuals
+$R^2$
+
+This vignette demonstrates how to use the function and confirms that it reproduces results consistent with lm().
+
+# Simulated Data and Fitting Model
+
+We begin by simulating a simple linear relationship with noise and fitting it using simple_lm()
+
+```{r}
+# Simulation data
+set.seed(12)
+x <- 1:100
+y <- 5 + 2*x + rnorm(100, 0, 5)
+
+# Fit model with function
+model <- simple_lm(x, y)
+model$coefficients
+
+```
+
+The returned coefficients represent estimates of the intercept and slope based on the OLS formula coded inside simple_lm().
+
+# Comparing to Built-in 'lm()' Function
+
+To verify correctness, we compare our estimator to the results produced by lm().
+
+```{r}
+# Compare to lm()
+lm_fit <- lm(y ~ x)
+
+# Compare coefficients
+all.equal(as.vector(model$coefficients), coef(lm_fit), check.attributes = FALSE)
+
+# Compare fitted values
+all.equal(as.vector(model$fitted.values), fitted(lm_fit), check.attributes = FALSE)
+
+```
+
+```{r}
+# Compare speed 
+bench::mark(
+  simple_lm(x, y),
+  lm(y ~ x),
+  check = FALSE
+)
+
+```
+
+If the implementation is correct, both comparisons should return:
+
+# Visualizing Residuals
+
+Plotting residuals helps assess whether the model captures the trend.
+
+```{r}
+# Show residual plot
+plot(model$residuals, main = "Residuals from simple_lm", ylab = "Residuals")
+
+```
+
+# Conclusion
+
+This vignette demonstrates that the simple_lm() function correctly implements the Ordinary Least Squares estimator using matrix algebra. The estimated coefficients and fitted values match those from R's built-in lm() function, validating the implementation.
+
+The vignette also provides benchmarking and residual visualization to further explore the behavior and performance of this simple linear regression function.
+
+

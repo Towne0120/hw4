@@ -1,0 +1,25 @@
+# hw4: Simple Linear Regression Implementation
+
+**hw4** implements a basic simple linear regression estimator using matrix algebra. It provides a function `simple_lm()` that manually calculates ordinary least squares (OLS) estimates for the intercept, slope, fitted values, residuals, and R-squared. This package also demonstrates how its results compare to R's built-in `lm()` function.
+
+# Installation
+
+```r
+install.packages("devtools")
+devtools::install_github("Towne0120/hw4")
+
+# Usage
+
+library(hw4)
+
+x <- 1:100
+y <- 5 + 2*x + rnorm(100, 0, 5)
+model <- simple_lm(x, y)
+model$coefficients
+
+# Vignette
+
+browseVignettes("hw4")
+
+# License
+```
