@@ -1,3 +1,5 @@
+library(Rcpp)
+
 #' Simple Linear Regression
 #'
 #' Fits a simple linear regression model with one predictor.
